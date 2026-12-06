@@ -772,4 +772,23 @@ function init() {
   initialiseFirebase();
 }
 
-init();
+// Keep startup failures visible instead of leaving the whole interface silently unresponsive.
+function showStartupError(error) {
+  const message = error instanceof Error ? (error.stack || error.message) : String(error);
+  console.error("StudyNest startup/runtime error:", error);
+  const panel = document.createElement("pre");
+  panel.id = "studynest-debug-error";
+  panel.style.cssText = "position:fixed;z-index:99999;left:12px;right:12px;bottom:12px;max-height:45vh;overflow:auto;padding:14px;background:#2b1010;color:#fff;border:1px solid #e06b6b;border-radius:10px;font:12px/1.45 monospace;white-space:pre-wrap";
+  panel.textContent = "StudyNest encountered a JavaScript error. Please send this message to ChatGPT:\n\n" + message;
+  document.body.append(panel);
+}
+window.addEventListener("error", (event) => {
+  if (event.error) showStartupError(event.error);
+  else console.error("StudyNest resource error:", event.message, event.filename, event.lineno);
+});
+window.addEventListener("unhandledrejection", (event) => showStartupError(event.reason));
+try {
+  init();
+} catch (error) {
+  showStartupError(error);
+}
