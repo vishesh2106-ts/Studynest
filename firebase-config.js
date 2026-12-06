@@ -1,12 +1,12 @@
 // Copy your Firebase Web App config from Firebase Console → Project settings → Your apps.
 // Firebase config values are public client identifiers; never put service-account keys here.
 export const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_FIREBASE_APP_ID",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID"
+  apiKey: "AIzaSyD9QWVnwEx8ObWc92A9co5uZ2FBb6M7RRQ",
+  authDomain: "studynest-245a6.firebaseapp.com",
+  databaseURL: "https://studynest-245a6-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "studynest-245a6",
+  appId: "1:83118183392:web:c8f50262747851f78ed185",
+  messagingSenderId: "83118183392"
 };
 
 export const rtcIceServers = [
