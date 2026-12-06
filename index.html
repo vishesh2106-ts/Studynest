@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="StudyNest — a calm, distraction-free study workspace for two.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <title>StudyNest</title>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="StudyNest home">
+        <span class="brand-mark">s<span>.</span></span>
+        <span class="brand-name">studynest</span>
+      </a>
+      <div class="topbar-center">
+        <span class="connection-dot" id="connectionDot"></span>
+        <span class="subtle" id="connectionLabel">Local study space</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-button" id="focusToggle" title="Focus mode" aria-label="Focus mode"><i data-lucide="maximize"></i></button>
+        <button class="icon-button" id="themeToggle" title="Change theme" aria-label="Change theme"><i data-lucide="palette"></i></button>
+        <button class="avatar-button" id="accountButton" title="Account"><span id="avatarInitial">S</span></button>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+      <aside class="panel tasks-panel" id="tasksPanel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">YOUR SPACE</p>
+            <h2>Tasks</h2>
+          </div>
+          <button class="icon-button small" data-collapse="tasksPanel" aria-label="Collapse tasks"><i data-lucide="panel-left-close"></i></button>
+        </div>
+        <div class="segmented" role="tablist" aria-label="Task lists">
+          <button class="segment active" data-task-tab="personal" role="tab" aria-selected="true">Personal</button>
+          <button class="segment" data-task-tab="shared" role="tab" aria-selected="false">Shared <span class="tiny-lock" id="sharedLock">·</span></button>
+        </div>
+        <form class="task-form" id="taskForm">
+          <input id="taskInput" type="text" maxlength="120" placeholder="Add a task…" autocomplete="off" required>
+          <select id="taskPriority" aria-label="Task priority">
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="low">Low</option>
+          </select>
+          <button class="square-button" type="submit" aria-label="Add task"><i data-lucide="plus"></i></button>
+        </form>
+        <div class="task-list" id="taskList" aria-live="polite"></div>
+        <div class="panel-footnote" id="taskFootnote">Small steps count.</div>
+      </aside>
+
+      <section class="panel lecture-panel" id="lecturePanel">
+        <div class="lecture-toolbar">
+          <div class="panel-heading compact">
+            <div>
+              <p class="eyebrow">LECTURE ROOM</p>
+              <h2 id="lectureTitle">Your lecture</h2>
+            </div>
+          </div>
+          <div class="toolbar-actions">
+            <button class="soft-button" id="playlistToggle"><i data-lucide="list-video"></i><span>Queue</span><b id="queueCount">0</b></button>
+            <button class="icon-button small" id="lectureFocus" title="Expand lecture" aria-label="Expand lecture"><i data-lucide="maximize"></i></button>
+          </div>
+        </div>
+        <form class="url-form" id="videoForm">
+          <i data-lucide="youtube"></i>
+          <input id="videoUrl" type="url" placeholder="Paste a YouTube lecture link" autocomplete="off" required>
+          <button type="submit" class="primary-button">Load lecture</button>
+        </form>
+        <div class="player-wrap" id="playerWrap">
+          <div class="player-placeholder" id="playerPlaceholder">
+            <div class="play-orb"><i data-lucide="play"></i></div>
+            <p class="placeholder-title">A little less noise.</p>
+            <p class="placeholder-copy">Add a lecture link to begin your study session.</p>
+            <button class="outline-button" id="resumeLecture" hidden><i data-lucide="history"></i> Resume last lecture</button>
+          </div>
+          <div id="youtubePlayer" class="youtube-player"></div>
+          <div class="player-error" id="playerError" hidden></div>
+          <div class="camera-float remote-camera" id="remoteCameraCard" hidden>
+            <video id="remoteVideo" autoplay playsinline></video>
+            <span class="camera-label" id="remoteCameraName">Partner</span>
+          </div>
+          <div class="camera-float local-camera" id="localCameraCard" hidden>
+            <video id="localVideo" autoplay muted playsinline></video>
+            <span class="camera-label">You</span>
+          </div>
+        </div>
+        <div class="player-controls-row">
+          <div class="now-playing"><span class="live-indicator" id="playbackDot"></span><span id="playbackStatus">Ready when you are</span></div>
+          <div class="player-control-group">
+            <label class="speed-control">Speed <select id="playbackSpeed" aria-label="Playback speed"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>1.75</option><option>2</option></select><span>×</span></label>
+            <button class="text-button" id="closeLecture" disabled><i data-lucide="x"></i> Close</button>
+          </div>
+        </div>
+        <section class="queue-section" id="queueSection" hidden>
+          <div class="section-title-row"><h3>Up next</h3><button class="text-button" id="clearQueue">Clear queue</button></div>
+          <div id="queueList" class="queue-list"></div>
+        </section>
+        <div class="lecture-bottomline">
+          <span><i data-lucide="shield-check"></i> Focused player · no YouTube home feed</span>
+          <span id="lectureHint">Player controls stay with your own lecture</span>
+        </div>
+      </section>
+
+      <aside class="panel focus-panel" id="focusPanel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">YOUR RHYTHM</p>
+            <h2>Focus</h2>
+          </div>
+          <button class="icon-button small" data-collapse="focusPanel" aria-label="Collapse focus panel"><i data-lucide="panel-right-close"></i></button>
+        </div>
+
+        <section class="mini-section timer-section">
+          <div class="section-title-row"><h3>Pomodoro</h3><button class="text-button tiny" id="timerSettings">Edit</button></div>
+          <div class="timer-display" id="pomodoroDisplay">25:00</div>
+          <div class="timer-mode" id="pomodoroMode">FOCUS SESSION</div>
+          <div class="timer-actions">
+            <button class="primary-button grow" id="pomodoroStart"><i data-lucide="play"></i> Start</button>
+            <button class="icon-button" id="pomodoroReset" aria-label="Reset timer"><i data-lucide="rotate-ccw"></i></button>
+          </div>
+          <div class="timer-settings" id="timerSettingsBox" hidden>
+            <label>Focus <span><input id="focusMinutes" type="number" min="1" max="180" value="25"> min</span></label>
+            <label>Break <span><input id="breakMinutes" type="number" min="1" max="60" value="5"> min</span></label>
+            <button class="text-button" id="saveTimerSettings">Save durations</button>
+          </div>
+        </section>
+
+        <section class="mini-section study-section">
+          <div class="section-title-row"><h3>Study tracker</h3><span class="tracking-tag" id="trackingTag">IDLE</span></div>
+          <div class="study-time" id="studyTime">00:00:00</div>
+          <p class="muted-copy" id="studyDescription">Time counts while your lecture plays.</p>
+          <div class="manual-controls">
+            <button class="outline-button" id="manualStart"><i data-lucide="play"></i> Start</button>
+            <button class="outline-button" id="manualPause" disabled><i data-lucide="pause"></i> Pause</button>
+            <button class="outline-button" id="manualStop" disabled><i data-lucide="square"></i> Stop</button>
+          </div>
+        </section>
+
+        <section class="mini-section sound-section">
+          <div class="section-title-row"><h3>Ambient sounds</h3><button class="text-button tiny" id="stopAllSounds">Stop all</button></div>
+          <div class="sound-list">
+            <div class="sound-row" data-sound="piano"><button class="sound-toggle" aria-label="Toggle soft piano"><i data-lucide="music-2"></i></button><div class="sound-info"><span>Soft piano</span><input type="range" min="0" max="100" value="0" aria-label="Soft piano volume"></div><span class="sound-percent">0%</span></div>
+            <div class="sound-row" data-sound="rain"><button class="sound-toggle" aria-label="Toggle rain"><i data-lucide="cloud-rain"></i></button><div class="sound-info"><span>Rain / nature</span><input type="range" min="0" max="100" value="0" aria-label="Rain volume"></div><span class="sound-percent">0%</span></div>
+            <div class="sound-row" data-sound="lofi"><button class="sound-toggle" aria-label="Toggle lo-fi"><i data-lucide="headphones"></i></button><div class="sound-info"><span>Lo-fi</span><input type="range" min="0" max="100" value="0" aria-label="Lo-fi volume"></div><span class="sound-percent">0%</span></div>
+            <div class="sound-row" data-sound="white"><button class="sound-toggle" aria-label="Toggle white noise"><i data-lucide="waves"></i></button><div class="sound-info"><span>White noise</span><input type="range" min="0" max="100" value="0" aria-label="White noise volume"></div><span class="sound-percent">0%</span></div>
+          </div>
+          <div class="master-volume"><span>Master</span><input id="masterVolume" type="range" min="0" max="100" value="70" aria-label="Master volume"><span id="masterPercent">70%</span></div>
+          <p class="sound-note">Original, generated ambient audio. Tap a sound to begin.</p>
+        </section>
+
+        <section class="mini-section together-section">
+          <div class="section-title-row"><h3>Together</h3><span class="room-status" id="roomStatus">Not connected</span></div>
+          <div class="room-actions" id="roomActions">
+            <button class="outline-button" id="createRoom"><i data-lucide="plus"></i> Create room</button>
+            <button class="outline-button" id="joinRoomButton"><i data-lucide="log-in"></i> Join room</button>
+          </div>
+          <div class="room-connected" id="roomConnected" hidden>
+            <div class="partner-line"><span class="presence-avatar" id="partnerAvatar">?</span><div><strong id="partnerName">Partner</strong><small id="partnerPresence">Connecting…</small></div><button class="icon-button tiny-icon" id="copyInvite" title="Copy invite"><i data-lucide="copy"></i></button></div>
+            <div class="camera-controls">
+              <button class="outline-button" id="cameraButton"><i data-lucide="video"></i> Camera + mic</button>
+              <button class="outline-button" id="micButton"><i data-lucide="mic"></i> Mic</button>
+              <button class="outline-button" id="remoteCameraToggle" disabled><i data-lucide="eye-off"></i> Hide partner</button>
+            </div>
+            <div class="room-sub-actions"><button class="text-button" id="inviteMeet"><i data-lucide="video"></i> Invite to Meet</button><button class="text-button danger-text" id="leaveRoom">Leave</button></div>
+            <div class="chat-box">
+              <div class="chat-head"><span>Room chat</span><span id="typingLabel"></span></div>
+              <div class="chat-messages" id="chatMessages"><p class="chat-empty">Say hello when you're ready.</p></div>
+              <form class="chat-form" id="chatForm"><input id="chatInput" maxlength="500" placeholder="Message your study partner…" autocomplete="off"><button type="submit" aria-label="Send message"><i data-lucide="send"></i></button></form>
+            </div>
+          </div>
+          <p class="room-note" id="roomNote">Create a private room to sync tasks, chat and study side by side. Camera access is only requested when you press Camera + mic.</p>
+        </section>
+
+        <section class="mini-section meet-section">
+          <div class="section-title-row"><h3>Meet links</h3><button class="text-button tiny" id="addMeetLink">+ Add</button></div>
+          <form class="meet-add-form" id="meetAddForm" hidden><input id="meetName" placeholder="Name (e.g. Study call)" maxlength="40"><input id="meetUrl" type="url" placeholder="https://meet.google.com/…"><button class="square-button" type="submit"><i data-lucide="plus"></i></button></form>
+          <div class="meet-list" id="meetList"><p class="empty-small">No saved links yet.</p></div>
+        </section>
+      </aside>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Workspace panels">
+      <button class="active" data-mobile-panel="lecturePanel"><i data-lucide="play-square"></i><span>Lecture</span></button>
+      <button data-mobile-panel="tasksPanel"><i data-lucide="list-checks"></i><span>Tasks</span></button>
+      <button data-mobile-panel="focusPanel"><i data-lucide="timer"></i><span>Focus</span></button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close icon-button" id="modalClose" aria-label="Close"><i data-lucide="x"></i></button>
+      <p class="eyebrow" id="modalEyebrow">STUDYNEST</p>
+      <h2 id="modalTitle">Welcome to your study space</h2>
+      <div id="modalBody"></div>
+    </section>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+  <div class="notification-stack" id="notificationStack" aria-live="assertive"></div>
+
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer onload="window.lucide?.createIcons?.()"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

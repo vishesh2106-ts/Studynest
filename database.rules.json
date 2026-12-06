@@ -1,0 +1,61 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth !== null && auth.uid === $uid",
+        ".write": "auth !== null && auth.uid === $uid"
+      }
+    },
+    "rooms": {
+      "$roomId": {
+        "invite": {
+          ".read": "auth !== null && data.child('inviteOpen').val() === true",
+          ".write": "auth !== null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.child('ownerUid').val() === auth.uid))"
+        },
+        "guestUid": {
+          ".read": "auth !== null",
+          ".write": "auth !== null && ((!data.exists() && newData.val() === auth.uid) || data.val() === auth.uid)"
+        },
+        "members": {
+          ".read": "auth !== null && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)",
+          "$uid": {
+            ".write": "auth !== null && auth.uid === $uid && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)"
+          }
+        },
+        "chat": {
+          ".read": "auth !== null && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)",
+          "$messageId": {
+            ".write": "auth !== null && !data.exists() && newData.child('senderUid').val() === auth.uid && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['text','senderUid','senderName']) && newData.child('text').isString() && newData.child('text').val().length <= 500"
+          }
+        },
+        "sharedTasks": {
+          ".read": "auth !== null && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)",
+          "$taskId": {
+            ".write": "auth !== null && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)"
+          }
+        },
+        "notifications": {
+          ".read": "auth !== null && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)",
+          "$notificationId": {
+            ".write": "auth !== null && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)"
+          }
+        },
+        "typing": {
+          ".read": "auth !== null && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)",
+          "$uid": { ".write": "auth !== null && auth.uid === $uid && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)" }
+        },
+        "presence": {
+          ".read": "auth !== null && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)",
+          "$uid": { ".write": "auth !== null && auth.uid === $uid && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)" }
+        },
+        "rtc": {
+          ".read": "auth !== null && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)",
+          "$uid": { ".write": "auth !== null && auth.uid === $uid && (root.child('rooms').child($roomId).child('invite').child('ownerUid').val() === auth.uid || root.child('rooms').child($roomId).child('guestUid').val() === auth.uid)" }
+        }
+      }
+    }
+  }
+}
