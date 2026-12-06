@@ -768,7 +768,7 @@ function init() {
   setInterval(()=>{if(playerReady&&currentVideo&&youtubePlayer?.getPlayerState?.()===1)savePlaybackCheckpoint();},5000);
   document.querySelector("[data-mobile-panel='lecturePanel']")?.classList.add("active");$("lecturePanel").classList.add("mobile-active");
   refreshIcons();
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(new URL("../service-worker.js", import.meta.url)).catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(new URL("./service-worker.js", import.meta.url), { scope: "./" }).catch((error) => console.warn("StudyNest service worker registration failed:", error));
   initialiseFirebase();
 }
 
