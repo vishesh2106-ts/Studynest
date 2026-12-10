@@ -752,8 +752,41 @@ function applyTheme(theme) {
   localState.theme=theme;saveLocalState();document.documentElement.dataset.theme=theme==="black"?"black":theme; 
 }
 function cycleTheme(){const themes=["black","charcoal","grey"];const next=themes[(themes.indexOf(localState.theme)+1)%themes.length];applyTheme(next);toast(`Theme: ${next=== "black"?"Pure Black":next=== "charcoal"?"Dark Charcoal":"Soft Dark Grey"}`);}
-function toggleFocus(){document.body.classList.toggle("focus-mode");const enabled=document.body.classList.contains("focus-mode");$("focusToggle").innerHTML=enabled?'<i data-lucide="minimize"></i>':'<i data-lucide="maximize"></i>';refreshIcons();}
+function toggleFocus(){document.body.classList.toggle("focus-mode");const enabled=document.body.classList.contains("focus-mode");$("focusToggle").innerHTML=enabled?'<i data-lucide="minimize"></i>':'<i data-lucide="maximize"></i>';if(!enabled)document.body.classList.remove("parallel-mode");syncParallelUI();refreshIcons();}
 function enterLectureFocus(){document.body.classList.add("focus-mode");$("focusToggle").innerHTML='<i data-lucide="minimize"></i>';refreshIcons();}
+function syncParallelUI(){
+  const enabled=document.body.classList.contains("parallel-mode");
+  $("parallelStudyToggle").setAttribute("aria-pressed",String(enabled));
+  $("parallelStudyToggle").classList.toggle("active",enabled);
+  $("parallelHint").hidden=!enabled;
+  $("parallelMiniControls").hidden=!enabled;
+  $("focusToggle").innerHTML=document.body.classList.contains("focus-mode")?'<i data-lucide="minimize"></i>':'<i data-lucide="maximize"></i>';
+}
+function toggleParallelStudy(){
+  const enabled=!document.body.classList.contains("parallel-mode");
+  if(enabled&&!roomId){toast("Join your private study room first. You can still use your own lecture independently.");return;}
+  document.body.classList.toggle("parallel-mode",enabled);
+  if(enabled){document.body.classList.add("focus-mode");toast(partnerUid?"Parallel study view on. Your lecture stays independent.":"Parallel view on. Invite your partner to connect their camera.");}
+  else {document.body.classList.remove("focus-mode");toast("Parallel study view off.");}
+  syncParallelUI();refreshIcons();
+}
+function toggleLocalCameraTrack(){
+  if(!localStream){startLocalCamera();return;}
+  const track=localStream.getVideoTracks()[0];if(!track)return;
+  track.enabled=!track.enabled;
+  $("localCameraCard").hidden=!track.enabled;
+  $("cameraButton").innerHTML=track.enabled?'<i data-lucide="video-off"></i> Camera on':'<i data-lucide="video"></i> Camera off';
+  $("parallelCameraMini").innerHTML=track.enabled?'<i data-lucide="video"></i>':'<i data-lucide="video-off"></i>';
+  refreshIcons();
+}
+function toggleLocalMic(){
+  if(!localStream)return toast("Turn your camera on first.");
+  const audio=localStream.getAudioTracks();if(!audio.length)return;
+  const next=!audio[0].enabled;audio.forEach(t=>t.enabled=next);
+  $("micButton").innerHTML=next?'<i data-lucide="mic"></i> Mic':'<i data-lucide="mic-off"></i> Muted';
+  $("parallelMicMini").innerHTML=next?'<i data-lucide="mic"></i>':'<i data-lucide="mic-off"></i>';
+  refreshIcons();
+}
 
 function bindEvents() {
   $("accountButton").addEventListener("click",openAccountModal);
@@ -765,6 +798,10 @@ function bindEvents() {
   $("playlistToggle").addEventListener("click",()=>{$("queueSection").hidden=!$("queueSection").hidden;});
   $("clearQueue").addEventListener("click",()=>{queue=[];storeQueue();renderQueue();});
   $("lectureFocus").addEventListener("click",enterLectureFocus);$("focusToggle").addEventListener("click",toggleFocus);$("themeToggle").addEventListener("click",cycleTheme);
+  $("parallelStudyToggle").addEventListener("click",toggleParallelStudy);
+  $("parallelCameraMini").addEventListener("click",toggleLocalCameraTrack);
+  $("parallelMicMini").addEventListener("click",toggleLocalMic);
+  $("parallelExitMini").addEventListener("click",()=>{document.body.classList.remove("parallel-mode","focus-mode");syncParallelUI();refreshIcons();});
   $("taskForm").addEventListener("submit",async e=>{e.preventDefault();const title=$("taskInput").value.trim();if(!title)return;await addTask(title,$("taskPriority").value,currentTaskTab==="shared");$("taskInput").value="";});
   for(const button of document.querySelectorAll("[data-task-tab]")){button.addEventListener("click",()=>{currentTaskTab=button.dataset.taskTab;document.querySelectorAll("[data-task-tab]").forEach(b=>{b.classList.toggle("active",b===button);b.setAttribute("aria-selected",String(b===button));});renderTasks();});}
   for(const button of document.querySelectorAll("[data-collapse]")){button.addEventListener("click",()=>$(button.dataset.collapse).classList.toggle("collapsed"));}
@@ -779,16 +816,8 @@ function bindEvents() {
   $("copyInvite").addEventListener("click",copyInvite);$("leaveRoom").addEventListener("click",leaveRoom);$("inviteMeet").addEventListener("click",inviteToMeet);
   $("chatForm").addEventListener("submit",async e=>{e.preventDefault();const text=$("chatInput").value.trim();if(!text)return;await sendChat(text);$("chatInput").value="";});
   $("chatInput").addEventListener("input",()=>{if(!roomId||!authUser)return;fb.dbSdk.set(fb.dbSdk.ref(fb.db,roomPath(`typing/${authUser.uid}`)),{typing:true});clearTimeout(localTypingTimer);localTypingTimer=setTimeout(()=>fb.dbSdk.remove(fb.dbSdk.ref(fb.db,roomPath(`typing/${authUser.uid}`))).catch(()=>{}),1200);});
-  $("cameraButton").addEventListener("click",async()=>{
-    if (!localStream) { await startLocalCamera(); return; }
-    const track = localStream.getVideoTracks()[0];
-    if (!track) return;
-    track.enabled = !track.enabled;
-    $("localCameraCard").hidden = !track.enabled;
-    $("cameraButton").innerHTML = track.enabled ? '<i data-lucide="video-off"></i> Camera on' : '<i data-lucide="video"></i> Camera off';
-    refreshIcons();
-  });
-  $("micButton").addEventListener("click",()=>{if(!localStream)return toast("Turn your camera on first.");const audio=localStream.getAudioTracks();if(!audio.length)return;const next=!audio[0].enabled;audio.forEach(t=>t.enabled=next);$("micButton").innerHTML=next?'<i data-lucide="mic"></i> Mic':'<i data-lucide="mic-off"></i> Muted';refreshIcons();});
+  $("cameraButton").addEventListener("click",toggleLocalCameraTrack);
+  $("micButton").addEventListener("click",toggleLocalMic);
   $("remoteCameraToggle").addEventListener("click",()=>{partnerCameraHidden=!partnerCameraHidden;$("remoteCameraCard").hidden=partnerCameraHidden;$("remoteCameraToggle").innerHTML=partnerCameraHidden?'<i data-lucide="eye"></i> Show partner':'<i data-lucide="eye-off"></i> Hide partner';refreshIcons();});
   for(const video of document.querySelectorAll(".camera-float")){let drag=null;video.addEventListener("pointerdown",e=>{if(e.target.tagName==="VIDEO"||e.target.classList.contains("camera-label")){drag={x:e.clientX,y:e.clientY,left:video.offsetLeft,top:video.offsetTop};video.setPointerCapture(e.pointerId);}});video.addEventListener("pointermove",e=>{if(!drag)return;const parent=video.parentElement.getBoundingClientRect();const left=Math.max(0,Math.min(parent.width-video.offsetWidth,drag.left+e.clientX-drag.x));const top=Math.max(0,Math.min(parent.height-video.offsetHeight,drag.top+e.clientY-drag.y));video.style.left=`${left}px`;video.style.top=`${top}px`;video.style.right="auto";video.style.bottom="auto";});video.addEventListener("pointerup",()=>drag=null);}
   for(const button of document.querySelectorAll("[data-mobile-panel]")){button.addEventListener("click",()=>{document.querySelectorAll(".panel").forEach(p=>p.classList.remove("mobile-active"));$(button.dataset.mobilePanel).classList.add("mobile-active");document.querySelectorAll("[data-mobile-panel]").forEach(b=>b.classList.toggle("active",b===button));});}
