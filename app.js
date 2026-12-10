@@ -4,7 +4,9 @@ import { rtcIceServers } from "./firebase-config.js";
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEY = "studynest.state.v1";
-const todayKey = () => new Date().toISOString().slice(0, 10);
+const TRACKER_LEASE_KEY = "studynest.tracker.lease.v1";
+const TRACKER_TAB_ID = (globalThis.crypto?.randomUUID?.() || `tab-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uidLocal = () => `local-${Math.random().toString(36).slice(2, 10)}`;
 
@@ -25,7 +27,7 @@ let playerReady = false;
 let currentVideo = null;
 let pendingStartAt = 0;
 let queue = [];
-let tracker = { active: false, source: "", startedAt: 0, accumulated: 0, total: 0, day: todayKey() };
+let tracker = { active: false, source: "", startedAt: 0, accumulated: 0, total: 0, day: todayKey(), manualOverride: false };
 let trackerTick = null;
 let pomodoro = { focus: 25, rest: 5, mode: "focus", remaining: 25 * 60, endAt: 0, running: false };
 let pomodoroTick = null;
@@ -386,11 +388,41 @@ function renderQueue() {
 function initialiseTracker() {
   if (localState.dailyStudy.date !== todayKey()) localState.dailyStudy = { date: todayKey(), seconds: 0 };
   tracker.total = localState.dailyStudy.seconds || 0; renderStudyTime();
+  // A short localStorage lease elects one tab to accrue time. Other tabs can
+  // still play lectures, but they cannot add the same wall-clock second twice.
   trackerTick = setInterval(() => {
-    if (tracker.active) { tracker.accumulated += 1; tracker.total += 1; localState.dailyStudy.seconds = tracker.total; saveLocalState(); renderStudyTime(); }
+    if (!tracker.active) {
+      try {
+        const lease = JSON.parse(localStorage.getItem(TRACKER_LEASE_KEY) || "null");
+        if (lease?.tabId === TRACKER_TAB_ID) localStorage.removeItem(TRACKER_LEASE_KEY);
+      } catch {}
+      return;
+    }
+    const now = Date.now();
+    let lease = null;
+    try { lease = JSON.parse(localStorage.getItem(TRACKER_LEASE_KEY) || "null"); } catch {}
+    if (lease && lease.tabId !== TRACKER_TAB_ID && lease.expiresAt > now) return;
+    try { localStorage.setItem(TRACKER_LEASE_KEY, JSON.stringify({ tabId: TRACKER_TAB_ID, expiresAt: now + 5000 })); } catch {}
+    tracker.accumulated += 1;
+    tracker.total = Math.max(tracker.total, Number(localState.dailyStudy.seconds) || 0) + 1;
+    localState.dailyStudy = { date: todayKey(), seconds: tracker.total };
+    saveLocalState(); renderStudyTime();
   }, 1000);
+  window.addEventListener("storage", (event) => {
+    if (event.key === STORAGE_KEY && event.newValue) {
+      try {
+        const next = JSON.parse(event.newValue);
+        if (next.dailyStudy?.date === todayKey()) {
+          localState.dailyStudy = next.dailyStudy;
+          tracker.total = Math.max(tracker.total, Number(next.dailyStudy.seconds) || 0);
+          renderStudyTime();
+        }
+      } catch {}
+    }
+  });
 }
 function setTracking(active, source) {
+  if (active && source === "lecture" && tracker.manualOverride) return;
   if (active) {
     if (tracker.active && tracker.source === source) return;
     tracker.active = true; tracker.source = source; $("trackingTag").textContent = source === "lecture" ? "LECTURE" : "MANUAL"; $("trackingTag").classList.add("active");
@@ -400,11 +432,12 @@ function setTracking(active, source) {
     if (tracker.source === source) { $("trackingTag").textContent = "PAUSED"; $("trackingTag").classList.remove("active"); }
   }
   renderStudyTime();
-  $("manualStart").disabled = tracker.active;
+  $("manualStart").disabled = tracker.active && tracker.source === "manual";
   $("manualPause").disabled = !tracker.active || tracker.source !== "manual";
   $("manualStop").disabled = !tracker.source;
 }
 function stopTracking() {
+  tracker.manualOverride = false;
   tracker.active = false; tracker.source = ""; $("trackingTag").textContent = "IDLE"; $("trackingTag").classList.remove("active"); $("studyDescription").textContent = "Time counts while your lecture plays.";
   $("manualStart").disabled = false; $("manualPause").disabled = true; $("manualStop").disabled = true; renderStudyTime();
 }
@@ -735,7 +768,7 @@ function bindEvents() {
   $("taskForm").addEventListener("submit",async e=>{e.preventDefault();const title=$("taskInput").value.trim();if(!title)return;await addTask(title,$("taskPriority").value,currentTaskTab==="shared");$("taskInput").value="";});
   for(const button of document.querySelectorAll("[data-task-tab]")){button.addEventListener("click",()=>{currentTaskTab=button.dataset.taskTab;document.querySelectorAll("[data-task-tab]").forEach(b=>{b.classList.toggle("active",b===button);b.setAttribute("aria-selected",String(b===button));});renderTasks();});}
   for(const button of document.querySelectorAll("[data-collapse]")){button.addEventListener("click",()=>$(button.dataset.collapse).classList.toggle("collapsed"));}
-  $("manualStart").addEventListener("click",()=>setTracking(true,"manual"));$("manualPause").addEventListener("click",()=>setTracking(false,"manual"));$("manualStop").addEventListener("click",stopTracking);
+  $("manualStart").addEventListener("click",()=>{tracker.manualOverride=true;setTracking(true,"manual");});$("manualPause").addEventListener("click",()=>{tracker.manualOverride=true;setTracking(false,"manual");});$("manualStop").addEventListener("click",stopTracking);
   $("pomodoroStart").addEventListener("click",togglePomodoro);$("pomodoroReset").addEventListener("click",resetPomodoro);
   $("timerSettings").addEventListener("click",()=>{$("timerSettingsBox").hidden=!$("timerSettingsBox").hidden;});
   $("saveTimerSettings").addEventListener("click",()=>{pomodoro.focus=Math.max(1,Math.min(180,Number($("focusMinutes").value)||25));pomodoro.rest=Math.max(1,Math.min(60,Number($("breakMinutes").value)||5));resetPomodoro();$("timerSettingsBox").hidden=true;toast("Timer durations saved.");});
