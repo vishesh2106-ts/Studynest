@@ -16,3 +16,22 @@
 .workspace:has(.tasks-panel.collapsed):has(.focus-panel.collapsed){grid-template-columns:52px minmax(0,1fr) 52px}
 @media(max-width:1120px){.workspace:has(.tasks-panel.collapsed){grid-template-columns:52px minmax(0,1fr)}.workspace:has(.focus-panel.collapsed){grid-template-columns:minmax(0,1fr) 52px}.workspace:has(.tasks-panel.collapsed):has(.focus-panel.collapsed){grid-template-columns:52px minmax(0,1fr)}}
 @media(max-width:760px){.tasks-panel.collapsed,.focus-panel.collapsed{width:100%;min-width:0;padding:14px 12px}.tasks-panel.collapsed .panel-heading,.focus-panel.collapsed .panel-heading{justify-content:center}}
+
+
+/* Parallel Study: app-level immersive view keeps both camera tiles above the lecture iframe. */
+.parallel-toggle.active{background:#30232a;border-color:#654859;color:#e5c7d2}
+.parallel-hint{position:absolute;left:12px;top:12px;z-index:12;padding:6px 9px;border:1px solid #51404a;border-radius:7px;background:#100e10eF;color:#e4cbd4;font-size:8px;letter-spacing:1px;pointer-events:none}
+.parallel-mini-controls{position:absolute;left:12px;bottom:12px;z-index:14;display:flex;gap:6px}
+.parallel-mini-controls[hidden],.parallel-hint[hidden]{display:none}
+.parallel-mini-controls button{width:34px;height:34px;display:grid;place-items:center;border:1px solid #514a50;border-radius:9px;background:#171518eF;color:#f5f5f5;backdrop-filter:blur(8px)}
+.parallel-mini-controls button svg{width:15px;height:15px}
+.parallel-mode .player-wrap{max-height:calc(100vh - 180px);min-height:min(62vh,420px)}
+.parallel-mode .camera-float{z-index:13}
+.parallel-mode .remote-camera{right:12px;top:52px}
+.parallel-mode .local-camera{right:12px;bottom:54px}
+.parallel-mode .youtube-player,.parallel-mode .youtube-player iframe{z-index:1}
+@media(max-width:760px){
+  .parallel-mode .player-wrap{min-height:52vh;max-height:calc(100vh - 220px)}
+  .parallel-hint{font-size:7px;max-width:70%;line-height:1.4}
+  .parallel-mini-controls button{width:32px;height:32px}
+}
