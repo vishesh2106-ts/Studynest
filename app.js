@@ -422,7 +422,7 @@ function initialiseTracker() {
   });
 }
 function setTracking(active, source) {
-  if (active && source === "lecture" && tracker.manualOverride) return;
+  if (source === "lecture" && tracker.manualOverride) return;
   if (active) {
     if (tracker.active && tracker.source === source) return;
     tracker.active = true; tracker.source = source; $("trackingTag").textContent = source === "lecture" ? "LECTURE" : "MANUAL"; $("trackingTag").classList.add("active");
