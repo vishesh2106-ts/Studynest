@@ -64,6 +64,7 @@
           </div>
           <div class="toolbar-actions">
             <button class="soft-button" id="playlistToggle"><i data-lucide="list-video"></i><span>Queue</span><b id="queueCount">0</b></button>
+            <button class="soft-button parallel-toggle" id="parallelStudyToggle" aria-pressed="false"><i data-lucide="users"></i><span>Parallel study</span></button>
             <button class="icon-button small" id="lectureFocus" title="Expand lecture" aria-label="Expand lecture"><i data-lucide="maximize"></i></button>
           </div>
         </div>
@@ -88,6 +89,12 @@
           <div class="camera-float local-camera" id="localCameraCard" hidden>
             <video id="localVideo" autoplay muted playsinline></video>
             <span class="camera-label">You</span>
+          </div>
+          <div class="parallel-hint" id="parallelHint" hidden>PARALLEL STUDY · YOUR LECTURES STAY INDEPENDENT</div>
+          <div class="parallel-mini-controls" id="parallelMiniControls" hidden>
+            <button type="button" id="parallelCameraMini" aria-label="Toggle camera"><i data-lucide="video"></i></button>
+            <button type="button" id="parallelMicMini" aria-label="Toggle microphone"><i data-lucide="mic"></i></button>
+            <button type="button" id="parallelExitMini" aria-label="Exit parallel focus"><i data-lucide="minimize"></i></button>
           </div>
         </div>
         <div class="player-controls-row">
