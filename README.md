@@ -50,3 +50,11 @@ studynest/
 ```
 
 See `FIREBASE_SETUP.md` before using shared features.
+
+
+## Parallel Study mode
+
+- Each signed-in room member keeps an independent lecture player, queue, playback position, and local study timer. Loading or pausing a lecture on one device does not control the other device.
+- Use **Parallel study** above the player to enter the app's immersive study view. It is intentionally app-level focus, not the browser's native video fullscreen, so the camera tiles remain visible over the lecture.
+- Camera and microphone permission are requested only after pressing **Camera + mic**. The small controls in Parallel Study let you toggle your camera or microphone, or exit the immersive view.
+- Both people must join the same private room and enable their cameras for two-way video. WebRTC currently uses public STUN servers; some networks may require a separately configured TURN relay.
