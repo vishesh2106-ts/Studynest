@@ -13,7 +13,7 @@ A minimal, dark, GitHub Pages-ready study workspace for two people. It includes 
 - YouTube IFrame API player with queue and supported playback-rate controls.
 - Shorts URL rejection and a simplified lecture-only shell. YouTube may still show platform-owned overlays or end-screen content; embeds cannot remove every YouTube-controlled element.
 - Personal tasks saved locally; shared tasks synced through Firebase Realtime Database.
-- Study timer driven by actual YouTube playback events, plus manual tracking.
+- Study timer driven by actual YouTube playback events, plus manual tracking. A short cross-tab lease prevents two open tabs from counting the same second twice; manual tracking can take priority over lecture events.
 - Pomodoro timer with persisted countdown.
 - Original procedural piano, lo-fi, rain-like ambience and white noise via Web Audio API. These are generated locally and do not fetch copyrighted tracks.
 - Saved Google Meet URLs with validation.
